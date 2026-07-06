@@ -1,0 +1,15 @@
+go 1.25.0
+
+use ./clientcommon
+
+use ./pbscommon
+
+use ./directorybackup
+
+use ./snapshot
+
+use ./machinebackup
+
+use ./nbd
+
+use ./app

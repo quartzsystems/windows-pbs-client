@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PBS Backup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <h1>PBS Backup</h1>
+    </div>
+    <div class="status" id="globalStatus">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Loading…</span>
+    </div>
+    <div class="actions">
+      <button id="pauseBtn" class="btn ghost">Pause schedule</button>
+      <button id="newJobBtn" class="btn primary">+ New job</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="runningBanner" class="banner hidden">
+      <div class="spinner"></div>
+      <div>
+        <strong id="runningName">Backup running</strong>
+        <div class="muted" id="runningDetail"></div>
+      </div>
+    </section>
+
+    <section class="jobs">
+      <table id="jobsTable">
+        <thead>
+          <tr>
+            <th>Job</th><th>Source</th><th>Datastore</th><th>Schedule</th>
+            <th>Next run</th><th>Last result</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="jobsBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty hidden">
+        <p>No backup jobs yet.</p>
+        <button class="btn primary" onclick="openEditor()">Create your first job</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Job editor -->
+  <div id="editorOverlay" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="editorTitle">New job</h2>
+        <button class="icon-btn" onclick="closeEditor()">✕</button>
+      </div>
+      <form id="jobForm" class="modal-body" autocomplete="off">
+        <input type="hidden" name="id">
+        <div class="grid">
+          <label class="full">Name<input name="name" required placeholder="e.g. Documents nightly"></label>
+
+          <fieldset class="full">
+            <legend>Proxmox Backup Server</legend>
+            <label>Base URL<input name="baseurl" required placeholder="https://pbs.example:8007"></label>
+            <label>Datastore<input name="datastore" required placeholder="store1"></label>
+            <label>Auth ID<input name="authid" required placeholder="user@pbs!token"></label>
+            <label>API secret<input name="secret" type="password" placeholder="(unchanged)"></label>
+            <label>Namespace<input name="namespace" placeholder="(optional)"></label>
+            <label>Backup ID<input name="backup-id" placeholder="(optional, defaults to hostname)"></label>
+            <label class="full">Cert fingerprint (SHA-256)<input name="certfingerprint" placeholder="ea:7d:06:… (optional)"></label>
+          </fieldset>
+
+          <fieldset class="full">
+            <legend>Source &amp; snapshot</legend>
+            <label class="full">Backup directory<input name="backupdir" required placeholder="C:\Users\me\Documents"></label>
+            <label class="check"><input type="checkbox" name="usevss" checked> Use VSS snapshot (recommended)</label>
+          </fieldset>
+
+          <fieldset class="full">
+            <legend>Schedule</legend>
+            <label>Frequency
+              <select name="freq" id="freqSelect">
+                <option value="manual">Manual only</option>
+                <option value="hourly">Hourly</option>
+                <option value="daily" selected>Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="custom">Custom (cron)</option>
+              </select>
+            </label>
+            <label id="weekdayWrap" class="hidden">Day
+              <select name="weekday">
+                <option value="0">Sunday</option><option value="1">Monday</option>
+                <option value="2">Tuesday</option><option value="3">Wednesday</option>
+                <option value="4">Thursday</option><option value="5">Friday</option>
+                <option value="6">Saturday</option>
+              </select>
+            </label>
+            <label id="timeWrap">Time<input type="time" name="time" value="02:00"></label>
+            <label id="minuteWrap" class="hidden">Minute<input type="number" name="minute" min="0" max="59" value="0"></label>
+            <label id="cronWrap" class="full hidden">Cron expression<input name="cron" placeholder="0 2 * * *"></label>
+            <label class="check"><input type="checkbox" name="enabled" checked> Enabled</label>
+            <p class="muted" id="schedulePreview"></p>
+          </fieldset>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn ghost" id="testBtn">Test connection</button>
+          <span id="testResult" class="test-result"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn ghost" onclick="closeEditor()">Cancel</button>
+          <button type="submit" class="btn primary">Save job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Log viewer -->
+  <div id="logsOverlay" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Run logs — <span id="logsJobName"></span></h2>
+        <button class="icon-btn" onclick="closeLogs()">✕</button>
+      </div>
+      <div class="modal-body logs-body">
+        <ul id="logsList" class="logs-list"></ul>
+        <pre id="logContent" class="log-content">Select a run to view its log.</pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
